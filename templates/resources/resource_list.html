@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Danh sách Tài nguyên - EduLibrary{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<section class="bg-primary text-white py-5">
+    <div class="container">
+        <h2 class="mb-3"><i class="fas fa-book me-2"></i>Thư viện Tài nguyên</h2>
+        <p class="lead mb-0">Khám phá hàng nghìn tài nguyên học tập chất lượng cao</p>
+    </div>
+</section>
+
+<!-- Search & Filter -->
+<section class="py-4 bg-light">
+    <div class="container">
+        <form method="GET" class="row g-3">
+            <!-- Search -->
+            <div class="col-md-4">
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-search"></i></span>
+                    <input type="text" name="search" class="form-control" placeholder="Tìm kiếm..." value="{{ search_query }}">
+                </div>
+            </div>
+            
+            <!-- Category Filter -->
+            <div class="col-md-3">
+                <select name="category" class="form-select">
+                    <option value="">Tất cả danh mục</option>
+                    {% for category in categories %}
+                        <option value="{{ category.id }}" {% if selected_category == category.id|stringformat:"s" %}selected{% endif %}>
+                            {{ category.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <!-- Type Filter -->
+            <div class="col-md-2">
+                <select name="type" class="form-select">
+                    <option value="">Tất cả loại</option>
+                    <option value="pdf" {% if selected_type == 'pdf' %}selected{% endif %}>PDF</option>
+                    <option value="video" {% if selected_type == 'video' %}selected{% endif %}>Video</option>
+                    <option value="audio" {% if selected_type == 'audio' %}selected{% endif %}>Audio</option>
+                    <option value="link" {% if selected_type == 'link' %}selected{% endif %}>Link</option>
+                </select>
+            </div>
+            
+            <!-- Sort -->
+            <div class="col-md-2">
+                <select name="sort" class="form-select">
+                    <option value="-created_at" {% if selected_sort == '-created_at' %}selected{% endif %}>Mới nhất</option>
+                    <option value="title" {% if selected_sort == 'title' %}selected{% endif %}>A-Z</option>
+                    <option value="-downloads_count" {% if selected_sort == '-downloads_count' %}selected{% endif %}>Nhiều lượt tải</option>
+                    <option value="-views_count" {% if selected_sort == '-views_count' %}selected{% endif %}>Nhiều lượt xem</option>
+                </select>
+            </div>
+            
+            <div class="col-md-1">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-filter"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<!-- Resources Grid -->
+<section class="py-5">
+    <div class="container">
+        <div class="row mb-4">
+            <div class="col">
+                <h5>Hiển thị {{ page_obj.start_index }}-{{ page_obj.end_index }} trong tổng số {{ page_obj.paginator.count }} tài nguyên</h5>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            {% for resource in page_obj %}
+            <div class="col-lg-4 col-md-6">
+                <div class="card resource-card h-100">
+                    {% if resource.thumbnail %}
+                        <img src="{{ resource.thumbnail.url }}" class="card-img-top" alt="{{ resource.title }}">
+                    {% else %}
+                        <img src="https://via.placeholder.com/400x200/4F46E5/ffffff?text={{ resource.title|slice:':1' }}" class="card-img-top" alt="{{ resource.title }}">
+                    {% endif %}
+                    
+                    <div class="card-body d-flex flex-column">
+                        <div class="mb-2">
+                            <span class="badge bg-primary">{{ resource.category.name }}</span>
+                            <span class="badge bg-secondary">{{ resource.get_resource_type_display }}</span>
+                        </div>
+                        
+                        <h5 class="card-title">{{ resource.title }}</h5>
+                        <p class="card-text flex-grow-1">{{ resource.description|truncatewords:20 }}</p>
+                        
+                        <div class="resource-meta">
+                            <span><i class="fas fa-user"></i> {{ resource.author.username }}</span>
+                            <span><i class="fas fa-eye"></i> {{ resource.views_count }}</span>
+                            <span><i class="fas fa-download"></i> {{ resource.downloads_count }}</span>
+                        </div>
+                        
+                        <div class="d-grid mt-3">
+                            <a href="{% url 'resource_detail' resource.pk %}" class="btn btn-primary">
+                                <i class="fas fa-arrow-right me-2"></i>Xem chi tiết
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="text-center py-5">
+                    <i class="fas fa-inbox fa-4x text-muted mb-3"></i>
+                    <h4>Không tìm thấy tài nguyên nào</h4>
+                    <p class="text-muted">Thử thay đổi bộ lọc hoặc tìm kiếm với từ khóa khác</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+        <nav class="mt-5">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page=1{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if selected_type %}&type={{ selected_type }}{% endif %}{% if selected_sort %}&sort={{ selected_sort }}{% endif %}">
+                            <i class="fas fa-angle-double-left"></i>
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if selected_type %}&type={{ selected_type }}{% endif %}{% if selected_sort %}&sort={{ selected_sort }}{% endif %}">
+                            <i class="fas fa-angle-left"></i>
+                        </a>
+                    </li>
+                {% endif %}
+                
+                {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                        <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ num }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if selected_type %}&type={{ selected_type }}{% endif %}{% if selected_sort %}&sort={{ selected_sort }}{% endif %}">
+                                {{ num }}
+                            </a>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if selected_type %}&type={{ selected_type }}{% endif %}{% if selected_sort %}&sort={{ selected_sort }}{% endif %}">
+                            <i class="fas fa-angle-right"></i>
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if selected_type %}&type={{ selected_type }}{% endif %}{% if selected_sort %}&sort={{ selected_sort }}{% endif %}">
+                            <i class="fas fa-angle-double-right"></i>
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</section>
+
+{% endblock %}

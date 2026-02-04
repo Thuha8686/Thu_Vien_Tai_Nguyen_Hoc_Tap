@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Danh mục - EduLibrary{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<section class="bg-primary text-white py-5">
+    <div class="container text-center">
+        <h2 class="mb-3"><i class="fas fa-th-large me-2"></i>Danh mục Tài nguyên</h2>
+        <p class="lead mb-0">Khám phá tài nguyên theo lĩnh vực quan tâm của bạn</p>
+    </div>
+</section>
+
+<!-- Categories Grid -->
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4">
+            {% for category in categories %}
+            <div class="col-lg-3 col-md-4 col-sm-6">
+                <a href="{% url 'resource_list' %}?category={{ category.id }}" class="text-decoration-none">
+                    <div class="category-card">
+                        <i class="fas {{ category.icon|default:'fa-folder' }}"></i>
+                        <h5>{{ category.name }}</h5>
+                        <p class="count">{{ category.resource_count }} tài nguyên</p>
+                        {% if category.description %}
+                            <p class="text-muted small">{{ category.description|truncatewords:10 }}</p>
+                        {% endif %}
+                    </div>
+                </a>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-5">
+                <i class="fas fa-inbox fa-4x text-muted mb-3"></i>
+                <h4>Chưa có danh mục nào</h4>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+{% endblock %}

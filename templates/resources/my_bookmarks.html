@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Tài nguyên yêu thích - EduLibrary{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<section class="bg-primary text-white py-5">
+    <div class="container">
+        <h2 class="mb-3"><i class="fas fa-bookmark me-2"></i>Tài nguyên Yêu thích</h2>
+        <p class="lead mb-0">Danh sách tài nguyên bạn đã lưu</p>
+    </div>
+</section>
+
+<!-- Bookmarks List -->
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4">
+            {% for bookmark in bookmarks %}
+            <div class="col-lg-4 col-md-6">
+                <div class="card resource-card">
+                    {% if bookmark.resource.thumbnail %}
+                        <img src="{{ bookmark.resource.thumbnail.url }}" class="card-img-top" alt="{{ bookmark.resource.title }}">
+                    {% else %}
+                        <img src="https://via.placeholder.com/400x200/4F46E5/ffffff?text={{ bookmark.resource.title|slice:':1' }}" class="card-img-top" alt="{{ bookmark.resource.title }}">
+                    {% endif %}
+                    
+                    <div class="card-body">
+                        <div class="mb-2">
+                            <span class="badge bg-primary">{{ bookmark.resource.category.name }}</span>
+                            <span class="badge bg-secondary">{{ bookmark.resource.get_resource_type_display }}</span>
+                        </div>
+                        
+                        <h5 class="card-title">{{ bookmark.resource.title }}</h5>
+                        <p class="card-text">{{ bookmark.resource.description|truncatewords:15 }}</p>
+                        
+                        <div class="resource-meta">
+                            <span><i class="fas fa-user"></i> {{ bookmark.resource.author.username }}</span>
+                            <span><i class="fas fa-eye"></i> {{ bookmark.resource.views_count }}</span>
+                            <span><i class="fas fa-download"></i> {{ bookmark.resource.downloads_count }}</span>
+                        </div>
+                        
+                        <div class="d-grid gap-2 mt-3">
+                            <a href="{% url 'resource_detail' bookmark.resource.pk %}" class="btn btn-primary">
+                                <i class="fas fa-arrow-right me-2"></i>Xem chi tiết
+                            </a>
+                            <a href="{% url 'toggle_bookmark' bookmark.resource.pk %}" class="btn btn-outline-danger">
+                                <i class="fas fa-trash me-2"></i>Xóa khỏi yêu thích
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="text-center py-5">
+                    <i class="fas fa-bookmark fa-4x text-muted mb-3"></i>
+                    <h4>Chưa có tài nguyên yêu thích</h4>
+                    <p class="text-muted mb-4">Khám phá và lưu những tài nguyên bạn quan tâm</p>
+                    <a href="{% url 'resource_list' %}" class="btn btn-primary">
+                        <i class="fas fa-search me-2"></i>Khám phá tài nguyên
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+{% endblock %}
